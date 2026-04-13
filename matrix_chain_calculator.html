@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Chain Multiplication Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Matrix Chain Multiplication</h1>
+                <p class="subtitle">Find the optimal way to multiply matrices</p>
+            </div>
+            <div class="header-decoration"></div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Info Section -->
+            <section class="info-section">
+                <div class="info-card">
+                    <div class="info-icon">ℹ️</div>
+                    <div class="info-text">
+                        <h3>What is Matrix Chain Multiplication?</h3>
+                        <p>An optimization problem that finds the most efficient way to multiply a sequence of matrices. 
+                        The number of scalar multiplications can vary significantly based on the order of operations!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Input Section -->
+            <section class="calculator-section">
+                <h2>Calculator</h2>
+                
+                <div class="input-group">
+                    <label for="dimensions">Matrix Dimensions (comma-separated)</label>
+                    <input type="text" id="dimensions" placeholder="Example: 10,30,5,60" value="10,30,5,60">
+                    <p class="helper-text">Enter dimensions p₀, p₁, p₂, ... where matrix i has size pᵢ₋₁ × pᵢ</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateMCM()">Calculate Optimal Cost</button>
+
+                <div id="error" class="error-message"></div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="results" class="results-section hidden">
+                <h2>Results</h2>
+                
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="result-label">Minimum Cost</div>
+                        <div class="result-value" id="minCost">0</div>
+                        <div class="result-unit">scalar multiplications</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label">Number of Matrices</div>
+                        <div class="result-value" id="numMatrices">0</div>
+                        <div class="result-unit">matrices</div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-label">Computation Complexity</div>
+                        <div class="result-value">O(n³)</div>
+                        <div class="result-unit">polynomial time</div>
+                    </div>
+                </div>
+
+                <div class="parenthesization-container">
+                    <h3>Optimal Parenthesization</h3>
+                    <div class="parenthesization-box" id="parenthesization">
+                        <!-- Will be filled by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="matrix-table-container">
+                    <h3>Cost Matrix (m)</h3>
+                    <div id="costMatrix" class="matrix-display"></div>
+                </div>
+
+                <div class="split-table-container">
+                    <h3>Split Points (s)</h3>
+                    <div id="splitMatrix" class="matrix-display"></div>
+                </div>
+
+                <div class="step-by-step-container">
+                    <h3>Step-by-Step Computation</h3>
+                    <div id="stepByStep" class="steps-list"></div>
+                </div>
+            </section>
+
+            <!-- Comparison Section -->
+            <section class="comparison-section">
+                <h2>Algorithm Comparison</h2>
+                <div class="comparison-table-wrapper">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Approach</th>
+                                <th>Time Complexity</th>
+                                <th>Space Complexity</th>
+                                <th>Suitable For</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Brute Force</td>
+                                <td>O(2ⁿ)</td>
+                                <td>O(n)</td>
+                                <td>Small datasets (n < 10)</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>Dynamic Programming</strong></td>
+                                <td><strong>O(n³)</strong></td>
+                                <td><strong>O(n²)</strong></td>
+                                <td><strong>Production systems</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Memoization</td>
+                                <td>O(n³)</td>
+                                <td>O(n²)</td>
+                                <td>Recursive implementations</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Examples Section -->
+            <section class="examples-section">
+                <h2>Quick Examples</h2>
+                <div class="examples-grid">
+                    <div class="example-card" onclick="useExample('10,30,5,60')">
+                        <h4>Example 1</h4>
+                        <p class="example-dims">10 × 30 × 5 × 60</p>
+                        <p class="example-desc">Basic 3 matrices</p>
+                    </div>
+                    
+                    <div class="example-card" onclick="useExample('5,4,6,2,7')">
+                        <h4>Example 2</h4>
+                        <p class="example-dims">5 × 4 × 6 × 2 × 7</p>
+                        <p class="example-desc">4 matrices</p>
+                    </div>
+
+                    <div class="example-card" onclick="useExample('20,30,10,40,30')">
+                        <h4>Example 3</h4>
+                        <p class="example-dims">20 × 30 × 10 × 40 × 30</p>
+                        <p class="example-desc">Complex case</p>
+                    </div>
+
+                    <div class="example-card" onclick="useExample('10,20,30,40,30,20')">
+                        <h4>Example 4</h4>
+                        <p class="example-dims">10 × 20 × 30 × 40 × 30 × 20</p>
+                        <p class="example-desc">5 matrices</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Applications Section -->
+            <section class="applications-section">
+                <h2>Real-World Applications</h2>
+                <div class="apps-grid">
+                    <div class="app-card">
+                        <div class="app-icon">🔧</div>
+                        <h4>Compiler Design</h4>
+                        <p>Optimizing intermediate code generation and transformation</p>
+                    </div>
+                    
+                    <div class="app-card">
+                        <div class="app-icon">💾</div>
+                        <h4>Database Query</h4>
+                        <p>Optimizing multi-table join operations</p>
+                    </div>
+
+                    <div class="app-card">
+                        <div class="app-icon">🎮</div>
+                        <h4>Graphics Processing</h4>
+                        <p>Efficient matrix transformations in rendering</p>
+                    </div>
+
+                    <div class="app-card">
+                        <div class="app-icon">🧠</div>
+                        <h4>Machine Learning</h4>
+                        <p>Neural network optimization and backpropagation</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Algorithm Explanation -->
+            <section class="algorithm-section">
+                <h2>How It Works</h2>
+                <div class="algorithm-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h4>Initialize</h4>
+                        <p>Create two 2D arrays: m (cost) and s (split points)</p>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h4>Base Cases</h4>
+                        <p>Set m[i][i] = 0 (no cost to multiply single matrix)</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h4>Build Up</h4>
+                        <p>Compute costs for chains of increasing length</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h4>Find Optimal Split</h4>
+                        <p>For each subproblem, find the minimum cost split point</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">5</div>
+                        <h4>Reconstruct</h4>
+                        <p>Use s array to rebuild the optimal parenthesization</p>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-number">6</div>
+                        <h4>Return Result</h4>
+                        <p>m[1][n] contains the minimum total cost</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2024 Matrix Chain Multiplication Calculator | Dynamic Programming Optimization</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
